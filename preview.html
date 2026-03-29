@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Battle App</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #e0f7fa; display: flex; justify-content: center; padding: 20px; }
+  .container { max-width: 600px; width: 100%; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);}
+  h1 { text-align: center; color: #00796b; }
+  .quiz-list button, .answers button { width: 100%; margin: 5px 0; padding: 12px; font-size: 16px; border: none; border-radius: 5px; cursor: pointer; }
+  .answers button:hover { background: #b2dfdb; }
+  .timer { text-align: right; font-weight: bold; }
+  .score { font-size: 20px; margin-top: 15px; text-align: center; color: #00796b; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Quiz Battle!</h1>
+  <div id="quizSelection"></div>
+  <div id="quizContainer" style="display:none;">
+    <div class="timer" id="timer">Time: 10</div>
+    <div class="question" id="question"></div>
+    <div class="answers" id="answers"></div>
+    <div class="score" id="score"></div>
+  </div>
+</div>
+
+<script>
+const quizzes = [
+  {
+    name: "General Knowledge",
+    questions: [
+      { question: "What is the capital of Canada?", answers: ["Toronto", "Vancouver", "Ottawa", "Montreal"], correct: 2 },
+      { question: "Which planet is called the Red Planet?", answers: ["Earth", "Mars", "Jupiter", "Venus"], correct: 1 },
+      { question: "2 + 2 = ?", answers: ["3", "4", "5", "6"], correct: 1 }
+    ]
+  },
+  {
+    name: "Science Fun",
+    questions: [
+      { question: "Water's chemical formula?", answers: ["H2O", "CO2", "NaCl", "O2"], correct: 0 },
+      { question: "Sun rises in?", answers: ["West", "North", "East", "South"], correct: 2 },
+      { question: "Which is a mammal?", answers: ["Shark", "Dolphin", "Octopus", "Penguin"], correct: 1 }
+    ]
+  }
+];
+
+let currentQuiz = null;
+let currentQuestionIndex = 0;
+let score = 0;
+let timerInterval = null;
+let timeLeft = 10;
+
+const quizSelectionEl = document.getElementById("quizSelection");
+const quizContainerEl = document.getElementById("quizContainer");
+const questionEl = document.getElementById("question");
+const answersEl = document.getElementById("answers");
+const scoreEl = document.getElementById("score");
+const timerEl = document.getElementById("timer");
+
+// Show quiz selection
+function showQuizzes() {
+  quizSelectionEl.innerHTML = "<h3>Select a Quiz:</h3>" + quizzes.map((q, i) => 
+    `<button onclick="startQuiz(${i})">${q.name}</button>`
+  ).join('');
+}
+
+function startQuiz(index) {
+  currentQuiz = quizzes[index];
+  currentQuestionIndex = 0;
+  score = 0;
+  quizSelectionEl.style.display = "none";
+  quizContainerEl.style.display = "block";
+  loadQuestion();
+}
+
+function loadQuestion() {
+  clearInterval(timerInterval);
+  timeLeft = 10;
+  timerEl.textContent = `Time: ${timeLeft}`;
+  const q = currentQuiz.questions[currentQuestionIndex];
+  questionEl.textContent = q.question;
+  answersEl.innerHTML = q.answers.map((a,i) => 
+    `<button onclick="selectAnswer(${i})">${a}</button>`
+  ).join('');
+
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    timerEl.textContent = `Time: ${timeLeft}`;
+    if(timeLeft <= 0) {
+      clearInterval(timerInterval);
+      nextQuestion();
+    }
+  }, 1000);
+}
+
+function selectAnswer(i) {
+  const q = currentQuiz.questions[currentQuestionIndex];
+  if(i === q.correct) score++;
+  nextQuestion();
+}
+
+function nextQuestion() {
+  clearInterval(timerInterval);
+  currentQuestionIndex++;
+  if(currentQuestionIndex < currentQuiz.questions.length) {
+    loadQuestion();
+  } else {
+    quizContainerEl.innerHTML = `<h3>Quiz Finished!</h3><div class="score">Your score: ${score} / ${currentQuiz.questions.length}</div><button onclick="restart()">Play Again</button>`;
+  }
+}
+
+function restart() {
+  quizContainerEl.style.display = "none";
+  quizContainerEl.innerHTML = `<div class="timer" id="timer">Time: 10</div>
+    <div class="question" id="question"></div>
+    <div class="answers" id="answers"></div>
+    <div class="score" id="score"></div>`;
+  showQuizzes();
+}
+
+showQuizzes();
+</script>
+
+</body>
+</html>
